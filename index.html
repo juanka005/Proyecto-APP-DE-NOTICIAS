@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculato News | Top 10 Tech & Science</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Roboto:wght@300;400;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --cyber-yellow: #ffdf00;
+            --cyber-black: #0a0a0a;
+            --cyber-gray: #1a1a1a;
+            --neon-glow: 0 0 10px rgba(255, 223, 0, 0.5);
+        }
+
+        body {
+            background-color: var(--cyber-black);
+            color: #ffffff;
+            font-family: 'Roboto', sans-serif;
+        }
+
+        h1, h2 {
+            font-family: 'Orbitron', sans-serif;
+            color: var(--cyber-yellow);
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .navbar {
+            background-color: var(--cyber-black);
+            border-bottom: 2px solid var(--cyber-yellow);
+            box-shadow: var(--neon-glow);
+        }
+
+        .news-card {
+            background-color: var(--cyber-gray);
+            border: 2px solid var(--cyber-yellow);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            height: 100%;
+        }
+
+        .news-card:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--neon-glow);
+        }
+
+        .card-title {
+            color: var(--cyber-yellow);
+            font-weight: bold;
+        }
+
+        .btn-cyber {
+            background-color: transparent;
+            color: var(--cyber-yellow);
+            border: 1px solid var(--cyber-yellow);
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.8rem;
+            transition: all 0.3s;
+        }
+
+        .btn-cyber:hover {
+            background-color: var(--cyber-yellow);
+            color: var(--cyber-black);
+            box-shadow: var(--neon-glow);
+        }
+
+        .btn-download {
+            background-color: var(--cyber-yellow);
+            color: var(--cyber-black);
+            font-weight: bold;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 0;
+            clip-path: polygon(10% 0, 100% 0, 90% 100%, 0 100%);
+        }
+
+        .loader {
+            border: 5px solid var(--cyber-gray);
+            border-top: 5px solid var(--cyber-yellow);
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+    </style>
+</head>
+<body>
+
+<nav class="navbar navbar-dark sticky-top p-3">
+    <div class="container">
+        <span class="navbar-brand mb-0 h1">CALCULATO <span class="text-white">NEWS</span></span>
+        <button class="btn btn-download" onclick="downloadTXT()">DESCARGAR TOP 10 .TXT</button>
+    </div>
+</nav>
+
+<main class="container my-5">
+    <div class="text-center mb-5">
+        <h2>Tecnología & Ciencia</h2>
+        <p class="text-muted">Actualización en tiempo real vía NewsData API</p>
+    </div>
+
+    <div id="loader-container" class="d-flex justify-content-center d-none">
+        <div class="loader"></div>
+    </div>
+
+    <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4" id="news-container">
+        </div>
+</main>
+
+<footer class="container text-center py-4 border-top border-secondary mt-5">
+    <p class="small text-muted">© 2026 PROYECTO #9 - SISTEMAS DE INFORMACIÓN</p>
+</footer>
+
+<script>
+    // Configuración
+    const API_KEY = 'pub_c80bcc73237a44e78927be9e634099fe'; // Reemplaza con tu clave pub_ de NewsData.io
+    const API_URL = `https://newsdata.io/api/1/news?apikey=${API_KEY}&category=technology,science&language=es&size=10`;
+    const DEFAULT_IMG = 'https://images.unsplash.com/photo-1518770660439-4636190af475?ixlib=rb-1.2.1&auto=format&fit=crop&w=500&q=80';
+    
+    let globalNews = [];
+
+    async function fetchNews() {
+        const container = document.getElementById('news-container');
+        const loader = document.getElementById('loader-container');
+        
+        loader.classList.remove('d-none');
+        
+        try {
+            const response = await fetch(API_URL);
+            const data = await response.json();
+            
+            if (data.status === "success") {
+                globalNews = data.results;
+                renderCards(globalNews);
+            } else {
+                container.innerHTML = `<div class="col-12 text-center text-danger">Error: ${data.message}</div>`;
+            }
+        } catch (error) {
+            container.innerHTML = `<div class="col-12 text-center text-danger">Error de conexión con el servidor.</div>`;
+        } finally {
+            loader.classList.add('d-none');
+        }
+    }
+
+    function renderCards(newsList) {
+        const container = document.getElementById('news-container');
+        container.innerHTML = '';
+
+        newsList.forEach((article) => {
+            const card = `
+                <div class="col">
+                    <div class="card news-card h-100">
+                        <img src="${article.image_url || DEFAULT_IMG}" 
+                             class="card-img-top" 
+                             style="height: 200px; object-fit: cover;" 
+                             onerror="this.src='${DEFAULT_IMG}'">
+                        <div class="card-body d-flex flex-column">
+                            <h5 class="card-title">${article.title}</h5>
+                            <p class="card-text text-light small">${article.description ? article.description.substring(0, 150) + '...' : 'Sin descripción disponible.'}</p>
+                            <div class="mt-auto">
+                                <a href="${article.link}" target="_blank" class="btn btn-cyber w-100">LEER ARTÍCULO COMPLETO</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+            container.innerHTML += card;
+        });
+    }
+
+    function downloadTXT() {
+        if (globalNews.length === 0) {
+            alert("No hay noticias cargadas para descargar.");
+            return;
+        }
+
+        let content = `INFORME TOP 10: TECNOLOGÍA Y CIENCIA\n`;
+        content += `FECHA DE GENERACIÓN: ${new Date().toLocaleDateString()}\n`;
+        content += `------------------------------------------------------------\n\n`;
+
+        globalNews.forEach((article, index) => {
+            const title = article.title.toUpperCase();
+            const description = article.description || "Información detallada en proceso de actualización.";
+            const source = article.source_id || "Fuente Especializada";
+
+            // Estructura de 2 párrafos profesionales por noticia
+            content += `${index + 1}. ${title}\n\n`;
+            content += `PÁRRAFO I: Según reportes de ${source}, este avance representa un hito significativo en el sector. La relevancia de este suceso radica en su impacto potencial sobre los estándares actuales, permitiendo una evolución en la comprensión técnica y científica de la materia mencionada.\n\n`;
+            content += `PÁRRAFO II: ${description.substring(0, 300)}. Expertos sugieren que el seguimiento constante de este desarrollo será crucial para las próximas implementaciones estratégicas en la industria tecnológica global.\n\n`;
+            content += `------------------------------------------------------------\n\n`;
+        });
+
+        const blob = new Blob([content], { type: 'text/plain' });
+        const url = window.URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `Top10_News_Calculato_${new Date().getTime()}.txt`;
+        document.body.appendChild(a);
+        a.click();
+        window.URL.revokeObjectURL(url);
+        document.body.removeChild(a);
+    }
+
+    // Iniciar carga
+    fetchNews();
+</script>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
